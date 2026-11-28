@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光反应能量工厂 · 电子传递与能量产生</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>
+/* ===== 基础与主题 ===== */
+:root{
+  --bg:#050f16; --panel:#0b1e29; --panel2:#0e2532; --line:#1c3a4a;
+  --ink:#dff3f7; --ink-dim:#8fb3bd; --accent:#39d98a;
+  --photon:#ffd54d; --electron:#ff4de1; --proton:#ffab40;
+  --atp:#7dff9e; --nadph:#ff8fb3; --o2:#8fd0ff;
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh;
+  background-image:radial-gradient(1200px 500px at 70% -10%,rgba(57,217,138,.07),transparent),
+                   radial-gradient(900px 500px at 10% 110%,rgba(77,232,255,.05),transparent);}
+button{font-family:var(--sans);cursor:pointer}
+/* ===== 头部 ===== */
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 26px 10px}
+header h1{font-family:var(--serif);font-weight:900;font-size:26px;letter-spacing:1px}
+header h1 em{font-style:normal;color:var(--accent)}
+.badge{font-size:12px;color:var(--ink-dim);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.hspace{flex:1}
+.hbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:7px 14px;font-size:13px;transition:.2s}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.hbtn.on{background:rgba(57,217,138,.15);border-color:var(--accent);color:var(--accent)}
+/* ===== 主布局 ===== */
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:8px 26px}
+#stageWrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#stage{display:block;width:100%;height:auto}
+#expBanner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;max-width:92%;
+  background:rgba(20,10,40,.88);border:1px solid #6a5acd;border-radius:10px;padding:8px 16px;
+  font-size:13px;line-height:1.6;color:#cfc4ff;display:none;backdrop-filter:blur(4px)}
+#expBanner.show{display:block}
+#expBanner b{color:#b9a8ff}
+#legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);
+  font-size:14px;color:var(--ink-dim);background:rgba(0,0,0,.2)}
+#legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#legend .hint{margin-left:auto;color:#5f8894}
+/* ===== 侧栏 ===== */
+aside{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{font-size:14px;color:var(--ink-dim);font-weight:500;letter-spacing:2px;margin-bottom:10px}
+/* 光照控制 */
+.switchRow{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.switchRow .lab{font-size:16px;font-weight:700}
+#lightState{font-size:13px;color:var(--photon)}
+#lightState.off{color:#7d8fa0}
+.switch{position:relative;width:58px;height:30px;border-radius:999px;border:1px solid var(--line);
+  background:#12242e;transition:.25s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:4px;width:22px;height:22px;border-radius:50%;
+  background:#5f7784;transition:.25s}
+.switch.on{background:rgba(255,213,77,.25);border-color:var(--photon)}
+.switch.on::after{left:30px;background:var(--photon);box-shadow:0 0 12px rgba(255,213,77,.8)}
+.sliderRow{font-size:13.5px;color:var(--ink-dim)}
+.sliderRow .val{color:var(--photon);font-weight:700}
+input[type=range]{width:100%;margin-top:6px;accent-color:var(--photon);height:22px}
+.expTip{margin-top:10px;font-size:13px;line-height:1.7;color:#9d8fd8;background:rgba(106,90,205,.1);
+  border:1px dashed #4a3f8f;border-radius:8px;padding:8px 10px}
+/* 梯度计 */
+#gradBarWrap{display:flex;gap:12px;align-items:stretch}
+#gradBar{width:26px;height:110px;border:1px solid var(--line);border-radius:8px;background:#0a1620;
+  position:relative;overflow:hidden;flex:none}
+#gradFill{position:absolute;bottom:0;left:0;right:0;height:0%;
+  background:linear-gradient(to top,#ff8f3c,#ffd54d);transition:height .3s;box-shadow:0 0 14px rgba(255,171,64,.5)}
+#gradInfo{font-size:13.5px;color:var(--ink-dim);line-height:1.8}
+#gradInfo b{color:var(--proton);font-size:20px;font-family:var(--serif)}
+#gradLevel{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+/* 能量账本 */
+.ledger{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px}
+.lrow .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.lrow .name{font-size:14.5px;flex:1}
+.lrow .name small{display:block;color:var(--ink-dim);font-size:12.5px}
+.lrow .num{font-family:var(--serif);font-size:22px;font-weight:900;min-width:44px;text-align:right}
+.larrow{text-align:center;color:#41616f;font-size:13px;line-height:1;letter-spacing:1px}
+.larrow.hot{color:var(--accent);text-shadow:0 0 8px rgba(57,217,138,.6)}
+.lsub{display:flex;gap:8px}
+.lsub .lrow{flex:1;padding:8px 10px}
+.lsub .num{font-size:19px;min-width:30px}
+/* ===== 解说词 ===== */
+#narration{margin:14px 26px 0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:14px;padding:16px 22px;display:flex;gap:20px;align-items:flex-start}
+#actNo{font-family:var(--serif);font-size:44px;font-weight:900;color:var(--accent);line-height:1;flex:none;opacity:.9}
+#narBody h2{font-size:21px;font-weight:700;margin-bottom:6px}
+#narBody p{font-size:15.5px;line-height:1.9;color:#b9d6dc}
+#narBody p b{color:var(--ink)}
+#narBody .eq{display:inline-block;background:rgba(57,217,138,.1);border:1px solid rgba(57,217,138,.35);
+  border-radius:6px;padding:1px 10px;margin:2px 4px 2px 0;color:var(--accent);font-size:15px}
+/* ===== 时间轴（侧栏顶部） ===== */
+#timeline{padding:12px 14px}
+#chips{display:flex;flex-direction:column;gap:6px}
+.chip{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:7px 10px 10px;color:var(--ink-dim);text-align:left;transition:.2s;overflow:hidden}
+.chip .no{font-family:var(--serif);font-weight:900;font-size:15px;color:#4e7482;margin-right:6px}
+.chip .t{font-size:14px;font-weight:500}
+.chip:hover{border-color:#39d98a88}
+.chip.active{border-color:var(--accent);color:var(--ink);background:rgba(57,217,138,.08)}
+.chip.active .no{color:var(--accent)}
+.chip.done .no{color:#39d98a99}
+.chip .prog{position:absolute;left:0;bottom:0;height:3px;width:0%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+#transport{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tbtn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;
+  padding:7px 8px;font-size:13px;transition:.2s;flex:1}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+#playBtn{background:rgba(57,217,138,.15);border-color:var(--accent);color:var(--accent);font-weight:700}
+/* ===== 档案抽屉 ===== */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:50;background:#0a1c27f2;
+  border-left:1px solid var(--accent);backdrop-filter:blur(8px);transform:translateX(105%);transition:transform .3s ease;
+  padding:24px;overflow-y:auto;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+#drawer.open{transform:translateX(0)}
+#drawer .close{position:absolute;top:14px;right:14px;background:none;border:1px solid var(--line);
+  color:var(--ink-dim);border-radius:8px;width:32px;height:32px;font-size:15px}
+#drawer .close:hover{color:var(--accent);border-color:var(--accent)}
+#drawer .tag{font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:8px}
+#drawer h2{font-family:var(--serif);font-size:23px;font-weight:900;margin-bottom:2px}
+#drawer .alias{font-size:12.5px;color:var(--ink-dim);margin-bottom:14px}
+#drawer .role{font-size:13.5px;line-height:1.9;color:#c4dde3;margin-bottom:14px}
+#drawer .deep{background:rgba(77,232,255,.06);border:1px dashed #2a6a80;border-radius:10px;padding:12px 14px;
+  font-size:12.5px;line-height:1.85;color:#9fd4e2}
+#drawer .deep b{color:var(--electron);display:block;margin-bottom:4px;font-size:12px;letter-spacing:2px}
+#drawer .eq2{margin-top:12px;font-size:13px;color:var(--accent);background:rgba(57,217,138,.08);
+  border-radius:8px;padding:8px 12px;line-height:1.8}
+/* ===== SVG 内部 ===== */
+.complex{cursor:pointer;transition:opacity .4s}
+.complex:hover .body{filter:brightness(1.35)}
+.complex.dim{opacity:.45}
+.clabel{font-family:var(--sans);font-weight:700;fill:#e8f6f9;pointer-events:none}
+.csub{font-family:var(--sans);fill:#7fa3ae;pointer-events:none}
+.region{font-family:var(--sans);fill:#54808e;letter-spacing:3px;pointer-events:none}
+.mini{font-family:var(--sans);fill:#6d97a3;pointer-events:none}
+.rclab{font-family:var(--sans);fill:#d9f5e3;font-size:11px;pointer-events:none}
+.badgeTxt{font-family:var(--sans);font-weight:700;pointer-events:none}
+/* ===== 页脚 ===== */
+footer{padding:6px 26px 26px;font-size:11.5px;color:#42606c;line-height:1.8}
+/* ===== 演示模式 ===== */
+body.pres #narBody h2{font-size:26px}
+body.pres #narBody p{font-size:18px}
+body.pres #narBody .eq{font-size:17px}
+body.pres .chip .t{font-size:15.5px}
+body.pres #actNo{font-size:56px}
+body.pres .clabel{font-size:26px}
+body.pres #cFNR .clabel{font-size:18px}
+body.pres #cPQ .clabel{font-size:20px}
+body.pres #cPC .clabel{font-size:20px}
+body.pres .csub{font-size:17px}
+body.pres .region{font-size:21px}
+body.pres .mini{font-size:18px}
+body.pres #legend{font-size:15.5px}
+body.pres footer{display:none}
+/* ===== 响应式 ===== */
+@media (max-width:980px){
+  main{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:wrap}
+  aside .panel{flex:1 1 240px}
+  header h1{font-size:21px}
+}
+@media (max-width:560px){
+  main,#narration{margin-left:10px;margin-right:10px;padding-left:12px;padding-right:12px}
+  main{padding:8px 10px}
+  header{padding:14px 12px 6px}
+  #narration{flex-direction:column;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>光反应<em>能量工厂</em></h1>
+  <span class="badge">高一生物 · 必修1 · 光合作用</span>
+  <span class="badge">电子传递与能量产生 · 适度拔高</span>
+  <span class="hspace"></span>
+  <button class="hbtn" id="presBtn">演示模式</button>
+  <button class="hbtn" id="resetBtn">重置实验</button>
+</header>
+
+<main>
+  <!-- ===== 舞台：类囊体膜剖面 ===== -->
+  <section id="stageWrap">
+    <div id="expBanner"><b>黑暗实验进行中</b> —— 观察：光子不再射入，水的光解与电子流随即停止；腔内 H⁺ 逐渐泄漏消散，ATP合酶先靠残余梯度减速旋转、随后停转。重新开光，看看工厂如何重启。</div>
+    <svg id="stage" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" aria-label="类囊体膜光反应交互动画">
+      <defs>
+        <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="3.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <linearGradient id="stromaG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0a2a38"/><stop offset="1" stop-color="#0c3143"/>
+        </linearGradient>
+        <linearGradient id="lumenG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#221a38"/><stop offset="1" stop-color="#1a1430"/>
+        </linearGradient>
+        <pattern id="lipid" width="26" height="100" patternUnits="userSpaceOnUse">
+          <circle cx="13" cy="12" r="8" fill="#2e6b7a"/>
+          <line x1="10" y1="20" x2="9" y2="46" stroke="#1d4a58" stroke-width="3"/>
+          <line x1="16" y1="20" x2="17" y2="46" stroke="#1d4a58" stroke-width="3"/>
+          <circle cx="13" cy="88" r="8" fill="#2e6b7a"/>
+          <line x1="10" y1="80" x2="9" y2="54" stroke="#1d4a58" stroke-width="3"/>
+          <line x1="16" y1="80" x2="17" y2="54" stroke="#1d4a58" stroke-width="3"/>
+        </pattern>
+      </defs>
+
+      <!-- 区域 -->
+      <rect x="0" y="0" width="1200" height="260" fill="url(#stromaG)"/>
+      <rect x="0" y="360" width="1200" height="260" fill="url(#lumenG)"/>
+      <rect id="lumenHeat" x="0" y="360" width="1200" height="260" fill="#ff8f3c" opacity="0"/>
+      <rect x="0" y="260" width="1200" height="100" fill="#0e2f3d"/>
+      <rect x="0" y="260" width="1200" height="100" fill="url(#lipid)"/>
+      <text class="region" x="24" y="38" font-size="19">叶绿体基质（膜外 · NADPH / ATP 生成侧）</text>
+      <text class="region" x="24" y="598" font-size="19">类囊体腔（膜内 · H⁺ 仓库）</text>
+      <text class="region" x="1058" y="316" font-size="16">类囊体膜</text>
+
+      <!-- 太阳与光 -->
+      <g id="sun">
+        <circle cx="70" cy="80" r="24" fill="#ffd54d" filter="url(#glow)" opacity=".9"/>
+        <g stroke="#ffd54d" stroke-width="3" opacity=".7">
+          <line x1="70" y1="42" x2="70" y2="30"/><line x1="70" y1="118" x2="70" y2="130"/>
+          <line x1="32" y1="80" x2="20" y2="80"/><line x1="108" y1="80" x2="120" y2="80"/>
+          <line x1="43" y1="53" x2="35" y2="45"/><line x1="97" y1="107" x2="105" y2="115"/>
+          <line x1="97" y1="53" x2="105" y2="45"/><line x1="43" y1="107" x2="35" y2="115"/>
+        </g>
+        <text class="mini" x="44" y="152" font-size="16" fill="#c9a94d">光能</text>
+      </g>
+
+      <!-- 底物提示 -->
+      <text class="mini" x="98" y="432" font-size="18" fill="#7fb2c9">H₂O</text>
+      <path d="M 138 424 Q 158 414 168 400" stroke="#3d6b7d" stroke-width="2" fill="none" marker-end="none"/>
+      <text class="mini" x="836" y="258" font-size="16" fill="#b07f95">NADP⁺ + H⁺</text>
+      <text class="mini" x="1044" y="214" font-size="16" fill="#6fae85">ADP + Pi</text>
+
+      <!-- ===== 复合体（可点击） ===== -->
+      <g class="complex" id="cPSII" data-card="psii">
+        <rect class="body" x="140" y="252" width="82" height="118" rx="16" fill="#1f8a5b" stroke="#39d98a" stroke-width="2"/>
+        <g id="antPSII">
+          <circle cx="156" cy="266" r="4.5" fill="#5fd98f"/>
+          <circle cx="172" cy="262" r="4.5" fill="#c9e86a"/>
+          <circle cx="190" cy="262" r="4.5" fill="#5fd98f"/>
+          <circle cx="206" cy="266" r="4.5" fill="#c9e86a"/>
+          <circle cx="150" cy="281" r="4.5" fill="#c9e86a"/>
+          <circle cx="212" cy="281" r="4.5" fill="#5fd98f"/>
+          <circle cx="160" cy="293" r="4.5" fill="#5fd98f"/>
+          <circle cx="202" cy="293" r="4.5" fill="#c9e86a"/>
+          <circle cx="170" cy="300" r="4.5" fill="#c9e86a"/>
+          <circle cx="192" cy="300" r="4.5" fill="#5fd98f"/>
+        </g>
+        <circle id="rcPSII" cx="181" cy="316" r="10" fill="#a5f3c9"/>
+        <text class="rclab" x="181" y="340" text-anchor="middle">P680</text>
+        <rect x="158" y="352" width="46" height="26" rx="8" fill="#136b43"/>
+        <text class="clabel" x="181" y="240" font-size="22" text-anchor="middle">PSII</text>
+        <text class="csub" x="181" y="212" font-size="15" text-anchor="middle">光系统Ⅱ · P680</text>
+      </g>
+
+      <g class="complex" id="cPQ" data-card="pq">
+        <ellipse class="body" cx="320" cy="310" rx="26" ry="15" fill="#c97b2d" stroke="#ffab40" stroke-width="2"/>
+        <text class="clabel" x="320" y="316" font-size="16" text-anchor="middle">PQ</text>
+        <text class="csub" x="320" y="392" font-size="15" text-anchor="middle">质体醌 · 膜内摆渡</text>
+      </g>
+
+      <g class="complex" id="cCyt" data-card="cyt">
+        <rect class="body" x="424" y="250" width="74" height="122" rx="14" fill="#1d7a8a" stroke="#4de8ff" stroke-width="2"/>
+        <rect x="436" y="264" width="50" height="30" rx="7" fill="#125a68"/>
+        <rect x="436" y="330" width="50" height="30" rx="7" fill="#125a68"/>
+        <text class="clabel" x="461" y="240" font-size="20" text-anchor="middle">Cyt b6f</text>
+        <text class="csub" x="461" y="212" font-size="15" text-anchor="middle">细胞色素b6f · 质子泵</text>
+      </g>
+
+      <g class="complex" id="cPC" data-card="pc">
+        <circle class="body" cx="580" cy="400" r="19" fill="#2d5fc9" stroke="#8fd0ff" stroke-width="2"/>
+        <text class="clabel" x="580" y="406" font-size="15" text-anchor="middle">PC</text>
+        <text class="csub" x="580" y="440" font-size="15" text-anchor="middle">质体蓝素 · 腔侧递送</text>
+      </g>
+
+      <g class="complex" id="cPSI" data-card="psi">
+        <rect class="body" x="662" y="252" width="80" height="118" rx="16" fill="#5b48c9" stroke="#9d8fff" stroke-width="2"/>
+        <g id="antPSI">
+          <circle cx="676" cy="266" r="4.5" fill="#5fd98f"/>
+          <circle cx="692" cy="262" r="4.5" fill="#c9e86a"/>
+          <circle cx="710" cy="262" r="4.5" fill="#5fd98f"/>
+          <circle cx="726" cy="266" r="4.5" fill="#c9e86a"/>
+          <circle cx="670" cy="281" r="4.5" fill="#c9e86a"/>
+          <circle cx="732" cy="281" r="4.5" fill="#5fd98f"/>
+          <circle cx="680" cy="293" r="4.5" fill="#5fd98f"/>
+          <circle cx="722" cy="293" r="4.5" fill="#c9e86a"/>
+          <circle cx="690" cy="300" r="4.5" fill="#c9e86a"/>
+          <circle cx="712" cy="300" r="4.5" fill="#5fd98f"/>
+        </g>
+        <circle id="rcPSI" cx="702" cy="316" r="10" fill="#d3c9ff"/>
+        <text class="rclab" x="702" y="340" text-anchor="middle">P700</text>
+        <text class="clabel" x="702" y="240" font-size="22" text-anchor="middle">PSI</text>
+        <text class="csub" x="702" y="212" font-size="15" text-anchor="middle">光系统Ⅰ · P700</text>
+      </g>
+
+      <g class="complex" id="cFNR" data-card="fnr">
+        <path class="body" d="M 780 262 Q 800 236 824 252 Q 830 268 812 276 Q 790 280 780 262 Z"
+              fill="#c9a52d" stroke="#ffd54d" stroke-width="2"/>
+        <text class="clabel" x="802" y="265" font-size="14" text-anchor="middle">FNR</text>
+        <text class="csub" x="806" y="298" font-size="14" text-anchor="middle">经Fd传递</text>
+      </g>
+
+      <g class="complex" id="cATP" data-card="atp">
+        <rect class="body" x="962" y="258" width="38" height="104" rx="8" fill="#8a5a1d" stroke="#ffab40" stroke-width="2"/>
+        <rect x="974" y="216" width="14" height="46" fill="#8a5a1d" stroke="#ffab40" stroke-width="1.5"/>
+        <g id="rotor" transform="rotate(0 981 196)">
+          <ellipse cx="981" cy="196" rx="36" ry="26" fill="#2f9a5f" stroke="#7dff9e" stroke-width="2"/>
+          <ellipse cx="981" cy="196" rx="36" ry="9" fill="#1f7043" opacity=".85"/>
+          <ellipse cx="981" cy="196" rx="9" ry="26" fill="#1f7043" opacity=".85"/>
+          <circle cx="981" cy="196" r="6" fill="#c9f7d6"/>
+        </g>
+        <text class="clabel" x="981" y="152" font-size="22" text-anchor="middle">ATP合酶</text>
+        <text class="csub" x="981" y="122" font-size="15" text-anchor="middle">分子涡轮 · 化学渗透</text>
+      </g>
+
+      <!-- 粒子层 -->
+      <g id="fxLayer"></g>
+      <g id="pLayer"></g>
+    </svg>
+    <div id="legend">
+      <span><i style="background:var(--photon)"></i>光子</span>
+      <span><i style="background:var(--electron)"></i>高能电子</span>
+      <span><i style="background:var(--proton)"></i>H⁺ 质子</span>
+      <span><i style="background:var(--atp)"></i>ATP</span>
+      <span><i style="background:var(--nadph)"></i>NADPH</span>
+      <span><i style="background:var(--o2)"></i>O₂</span>
+      <span><i style="background:#c9e86a"></i>天线叶绿素</span>
+      <span class="hint">点击任一蛋白复合体，查看「设备档案」</span>
+    </div>
+  </section>
+
+  <!-- ===== 侧栏 ===== -->
+  <aside>
+    <nav id="timeline" class="panel">
+      <h3>四 幕 剧 情 时 间 轴</h3>
+      <div id="chips"></div>
+      <div id="transport">
+        <button class="tbtn" id="prevBtn">上一幕</button>
+        <button class="tbtn" id="playBtn">播放</button>
+        <button class="tbtn" id="nextBtn">下一幕</button>
+      </div>
+    </nav>
+    <div class="panel">
+      <h3>光 照 控 制 台</h3>
+      <div class="switchRow">
+        <div>
+          <div class="lab">光照开关</div>
+          <div id="lightState">有光 · 工厂运转</div>
+        </div>
+        <button class="switch on" id="lightSwitch" aria-label="光照开关"></button>
+      </div>
+      <div class="sliderRow">光照强度 <span class="val" id="intVal">80%</span>
+        <input type="range" id="intensity" min="10" max="100" value="80">
+      </div>
+      <div class="expTip">试一试「关灯实验」：电子流、质子梯度和ATP产量会发生什么连锁变化？为什么光反应一刻也离不开光？</div>
+    </div>
+
+    <div class="panel">
+      <h3>腔 内 质 子 梯 度</h3>
+      <div id="gradBarWrap">
+        <div id="gradBar"><div id="gradFill"></div></div>
+        <div id="gradInfo">
+          类囊体腔 H⁺ <b id="gradNum">0</b> 个<br>
+          质子动力势 <span id="gradLevel">低</span><br>
+          <span style="font-size:12.5px">梯度 ≥ 6 且进入第4幕，<br>ATP合酶才会启动</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>能 量 账 本</h3>
+      <div class="ledger">
+        <div class="lrow"><span class="dot" style="background:var(--photon)"></span>
+          <span class="name">光能<small>捕获的光子</small></span><span class="num" id="nPhoton" style="color:var(--photon)">0</span></div>
+        <div class="larrow" id="arr1">▼ 转化为</div>
+        <div class="lrow"><span class="dot" style="background:var(--electron)"></span>
+          <span class="name">电能<small>传递中的高能电子</small></span><span class="num" id="nElectron" style="color:var(--electron)">0</span></div>
+        <div class="larrow" id="arr2">▼ 储存为活跃化学能</div>
+        <div class="lsub">
+          <div class="lrow"><span class="dot" style="background:var(--atp)"></span>
+            <span class="name">ATP</span><span class="num" id="nATP" style="color:var(--atp)">0</span></div>
+          <div class="lrow"><span class="dot" style="background:var(--nadph)"></span>
+            <span class="name">NADPH</span><span class="num" id="nNADPH" style="color:var(--nadph)">0</span></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- ===== 解说词 ===== -->
+<section id="narration">
+  <div id="actNo">1</div>
+  <div id="narBody">
+    <h2 id="narTitle"></h2>
+    <p id="narText"></p>
+  </div>
+</section>
+
+<!-- ===== 设备档案抽屉 ===== -->
+<div id="drawer">
+  <button class="close" id="drawerClose">✕</button>
+  <div class="tag">设 备 档 案</div>
+  <h2 id="dName"></h2>
+  <div class="alias" id="dAlias"></div>
+  <div class="role" id="dRole"></div>
+  <div class="deep" id="dDeep"></div>
+  <div class="eq2" id="dEq"></div>
+</div>
+
+<footer>
+  知识范围：人教版必修1《分子与细胞》第5章第4节「光合作用与能量转化」，并适度拔高补充电子传递链组分（PQ / Cyt b6f / PC / Fd）与化学渗透机制。
+  动画为教学示意模型：粒子数量、速度与比例均经过简化，不代表真实分子计量与速率。ATP、NADPH 将进入叶绿体基质，用于暗反应中 C₃ 的还原。快捷键：空格 播放/暂停 · ←→ 切幕 · L 开关光。
+</footer>
+
+<script>
+/* =====================================================
+   光反应能量工厂 · 模拟引擎（原生JS + SVG）
+   ===================================================== */
+"use strict";
+const SVGNS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const stage = $("stage"), pLayer = $("pLayer"), fxLayer = $("fxLayer");
+
+/* ---------- 四幕剧本 ---------- */
+const ACTS = [
+  { t:"光子捕获", dur:14,
+    focus:["cPSII"],
+    html:"类囊体膜上的<b>天线叶绿素</b>（图中亮绿/黄绿小球，分别为叶绿素a/b）像天线一样捕获光子——小球逐颗点亮，正是能量接力汇向<b>反应中心 P680</b> 的过程。P680 被激发后「甩出」高能电子，变成强氧化剂 P680⁺，急需电子补回——下一幕，水来救场。" },
+  { t:"水的光解", dur:14,
+    focus:["cPSII"],
+    html:"缺电子的 P680⁺ 是生物界最强的氧化剂之一，它驱使腔侧的放氧复合体催化<b>水的光解</b>：<span class='eq'>2H₂O → 4H⁺ + 4e⁻ + O₂</span>氧气被释放出去（我们呼吸的氧全部诞生于此），<b>H⁺ 留在类囊体腔内</b>，电子补回 P680。注意腔内开始变「暖」——质子在积累，为最后的发电埋下伏笔。" },
+  { t:"电子入链，梯度积累，形成NADPH", dur:24,
+    focus:["cPQ","cCyt","cPC","cPSI","cFNR"],
+    html:"P680 甩出的<b>高能电子</b>（品红色）交给膜内的<b>质体醌 PQ</b>——光能就此转化为电能。PQ 是「质子摆渡车」：接电子时从基质摄取 H⁺，行至 <b>Cyt b6f</b> 被氧化，把 H⁺ 倒进类囊体腔；电子经腔侧<b>质体蓝素 PC</b> 接力送往 <b>PSI</b>。水的光解产 H⁺ ＋ PQ 泵 H⁺，<b>跨膜质子梯度</b>节节攀升（右侧梯度计上涨）。电子到 PSI 时能量已降低，PSI 的天线叶绿素再次捕光（小球再次点亮），把电子<b>第二次抬升</b>，经 Fd 交给 <b>FNR</b>，在基质侧完成：<span class='eq'>NADP⁺ + 2e⁻ + H⁺ → NADPH</span>「还原力快递员」NADPH 就此发车。" },
+  { t:"化学渗透 · ATP合成", dur:20,
+    focus:["cATP"],
+    html:"腔内高浓度 H⁺ 只有一条回家通道——<b>ATP合酶</b>。H⁺ 顺电化学梯度回流基质，推动分子涡轮旋转，催化 <span class='eq'>ADP + Pi → ATP</span>这就是<b>化学渗透</b>。能量结算：<b>光能 → 电能 → ATP、NADPH 中的活跃化学能</b>，两者共同驶向暗反应。此刻整条流水线全速运转——试着关灯，看工厂如何停摆！" }
+];
+
+/* ---------- 设备档案 ---------- */
+const CARDS = {
+  psii:{name:"光系统Ⅱ",alias:"PSII · 反应中心叶绿素a P680 · 含放氧复合体",
+    role:"光反应第一站。图中亮绿/黄绿小球即天线叶绿素a/b：光子到达后小球逐颗点亮，示意能量接力传向反应中心 P680。P680 被激发后释放高能电子交给 PQ；缺电子的 P680⁺ 是生物界最强的氧化剂之一，靠腔侧放氧复合体裂解水来补回电子，同时释放 O₂ 并把 H⁺ 留在腔内。",
+    deep:"<b>拔高 · 放氧复合体</b>核心是锰簇（Mn₄CaO₅），每裂解 2 分子水需累积 4 个氧化当量（吸收4个光子），一次性放出 1 个 O₂、4 个 H⁺ 和 4 个电子。我们呼吸的氧气全部诞生于此。",
+    eq:"2H₂O →（光·PSII）→ 4H⁺(腔内) + 4e⁻ + O₂↑"},
+  pq:{name:"质体醌",alias:"PQ · 脂溶性醌类小分子 · 膜内自由扩散",
+    role:"电子传递链中唯一能在脂双层内自由移动的「摆渡车」。在 PSII 处接受 2 个电子并从基质摄取 2 个 H⁺ 变成 PQH₂；扩散到 Cyt b6f 处被氧化，交出电子并把 2 个 H⁺ 倒进类囊体腔——电子传递就这样与质子泵送耦合起来。",
+    deep:"<b>拔高 · Q循环</b>Cyt b6f 中存在 Q 循环：电子在链内「绕一圈」，使每传递 2 个电子可泵送约 4 个 H⁺，质子搬运效率翻倍，梯度建得更快。",
+    eq:"PQ + 2e⁻ + 2H⁺(基质) ⇌ PQH₂ → 在Cyt b6f处释放2H⁺入腔"},
+  cyt:{name:"细胞色素 b6f 复合体",alias:"Cyt b6f · 电子中继站 + 质子泵",
+    role:"接收 PQH₂ 交来的电子，转交给腔侧的质体蓝素（PC）；同时把 H⁺ 从基质侧泵入类囊体腔，是建立质子梯度的主力泵。电子在此段传递中释放的能量，正是泵质子做功的来源。",
+    deep:"<b>拔高 · 能量视角</b>电子从 PQ（较高能级）落到 PC（较低能级）时释放的自由能，被 Cyt b6f 用来逆浓度梯度搬运 H⁺——类似水电站用水流落差抽水蓄能。",
+    eq:"PQH₂ → Cyt b6f → PC（电子）；H⁺：基质 → 腔内"},
+  pc:{name:"质体蓝素",alias:"PC · 含铜水溶性蛋白 · 位于类囊体腔侧膜表面",
+    role:"小巧的「腔侧信使」，含一个铜离子负责携带电子。从 Cyt b6f 接过电子后，沿腔侧膜表面移动，把电子送到 PSI，补回 P700 失去的电子。",
+    deep:"<b>拔高 · 为什么在腔侧？</b>PC 是水溶性蛋白，不能穿过疏水的脂双层，只能在腔侧水相中扩散——这决定了电子传递链在膜上的「空间走线」：PSII→PQ在膜内，PC在腔侧，Fd/FNR在基质侧。",
+    eq:"Cyt b6f →(e⁻)→ PC →(e⁻)→ PSI(P700⁺)"},
+  psi:{name:"光系统Ⅰ",alias:"PSI · 反应中心叶绿素a P700",
+    role:"光反应第二座「光能电梯」。图中天线叶绿素小球再次逐颗点亮，把光能汇向反应中心 P700；P700 被激发后再次释放高能电子，经铁氧还蛋白（Fd）传给 FNR。PC 送来的低能电子在此被第二次抬升——两次光激发串联，构成著名的「Z方案」能量曲线。",
+    deep:"<b>拔高 · Z方案</b>把电子能量对传递顺序作图，形似字母Z：PSII 抬升→沿链下坡放能（泵H⁺）→PSI 再抬升→交给 NADP⁺。两次抬升都靠光，下坡段驱动质子泵——这就是光反应的能量路线图。",
+    eq:"P700 →(光)→ 高能e⁻ → Fd → FNR"},
+  fnr:{name:"FNR 还原酶",alias:"Fd-NADP⁺还原酶 · 位于基质侧 · 经铁氧还蛋白Fd接收电子",
+    role:"电子传递链终点站。汇集 2 个高能电子，连同基质中的 1 个 H⁺，把 NADP⁺ 还原为 NADPH。NADPH 携带高能电子（还原力）留在基质中，与 ATP 一起用于暗反应 C₃ 的还原。",
+    deep:"<b>拔高 · 与呼吸作用对比</b>NADP⁺/NADPH 与呼吸作用的 NAD⁺/NADH 只差一个磷酸基团，却分工明确：NADPH 专供合成代谢（如暗反应），NADH 专供分解代谢产能——细胞的「货币」分账户管理。",
+    eq:"NADP⁺ + 2e⁻ + H⁺ →（FNR）→ NADPH（基质侧）"},
+  atp:{name:"ATP 合酶",alias:"CF₀-CF₁ 复合体 · 旋转分子马达",
+    role:"嵌在类囊体膜上的分子涡轮。腔内 H⁺ 顺电化学梯度经 CF₀ 通道回流基质，推动 c 环与中央 γ 轴旋转；旋转引起 CF₁ 头部构象周期性变化，催化 ADP + Pi 合成 ATP。质子梯度势能就此转化为 ATP 中的活跃化学能。",
+    deep:"<b>拔高 · 化学渗透学说</b>米切尔（P. Mitchell）1961年提出：跨膜 H⁺ 电化学梯度才是 ATP 合成的直接动力，他因此获1978年诺贝尔化学奖。光反应中约每 4 个 H⁺ 回流合成 1 个 ATP。关灯后残余梯度还能让它短暂转动——这正是「梯度即动力」的证据。",
+    eq:"ADP + Pi →（H⁺回流驱动）→ ATP（基质侧）"}
+};
+
+/* ---------- 全局状态 ---------- */
+const S = {
+  act:0, playing:false, prog:0,
+  lightOn:true, intensity:0.8,
+  nPhoton:0, nElectron:0, nATP:0, nNADPH:0,
+  nadphBuf:0, hThrough:0,
+  rotorAng:0, rotorSpeed:0,
+  tPhoton:0, tWater:0, tPump:0, tLeak:0, tConsume:0
+};
+const POOL_MAX = 64, POOL_MIN_ATP = 6;
+let photons=[], electrons=[], pumps=[], pool=[], exits=[], badges=[], o2s=[], flashes=[], captures=[];
+
+/* ---------- 天线叶绿素捕光 ---------- */
+const ANT={psii:[...document.querySelectorAll("#antPSII circle")],psi:[...document.querySelectorAll("#antPSI circle")]};
+const RC={psii:$("rcPSII"),psi:$("rcPSI")};
+for(const k in ANT) ANT[k].forEach(s=>{ s.dataset.base=s.getAttribute("fill"); });
+function restoreAnt(){
+  for(const k in ANT){
+    ANT[k].forEach(s=>{ s.setAttribute("r","4.5"); s.setAttribute("fill",s.dataset.base); });
+    RC[k].setAttribute("r","10");
+  }
+}
+
+/* ---------- 电子路径 ---------- */
+const EPATH = [[181,316],[240,308],[320,310],[400,306],[461,300],[500,352],[560,398],[580,400],[640,362],[702,310],[750,272],[802,258],[852,222],[884,196]];
+const SEG=[]; let ELEN=0;
+for(let i=0;i<EPATH.length-1;i++){
+  const dx=EPATH[i+1][0]-EPATH[i][0], dy=EPATH[i+1][1]-EPATH[i][1];
+  const l=Math.hypot(dx,dy); SEG.push(l); ELEN+=l;
+}
+function ePoint(d){
+  let acc=0;
+  for(let i=0;i<SEG.length;i++){
+    if(d<=acc+SEG[i]){
+      const r=(d-acc)/SEG[i];
+      return [EPATH[i][0]+(EPATH[i+1][0]-EPATH[i][0])*r, EPATH[i][1]+(EPATH[i+1][1]-EPATH[i][1])*r];
+    }
+    acc+=SEG[i];
+  }
+  return EPATH[EPATH.length-1];
+}
+function distAt(idx){ let a=0; for(let i=0;i<idx;i++) a+=SEG[i]; return a; }
+
+/* ---------- SVG 粒子工具 ---------- */
+function mkCircle(r,fill,glow){
+  const c=document.createElementNS(SVGNS,"circle");
+  c.setAttribute("r",r); c.setAttribute("fill",fill);
+  if(glow) c.setAttribute("filter","url(#glow)");
+  pLayer.appendChild(c); return c;
+}
+function mkBadge(text,color){
+  const g=document.createElementNS(SVGNS,"g");
+  const w=text.length*10.5+18;
+  const rect=document.createElementNS(SVGNS,"rect");
+  rect.setAttribute("x",-w/2); rect.setAttribute("y",-13);
+  rect.setAttribute("width",w); rect.setAttribute("height",26); rect.setAttribute("rx",13);
+  rect.setAttribute("fill","rgba(5,15,22,.85)"); rect.setAttribute("stroke",color); rect.setAttribute("stroke-width","1.5");
+  const t=document.createElementNS(SVGNS,"text");
+  t.setAttribute("text-anchor","middle"); t.setAttribute("y","5.5");
+  t.setAttribute("font-size","15"); t.setAttribute("fill",color); t.setAttribute("class","badgeTxt");
+  t.textContent=text;
+  g.appendChild(rect); g.appendChild(t); pLayer.appendChild(g); return g;
+}
+function mkFlash(x,y,color){
+  const c=document.createElementNS(SVGNS,"circle");
+  c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("fill","none");
+  c.setAttribute("stroke",color); c.setAttribute("stroke-width","2.5");
+  fxLayer.appendChild(c); flashes.push({el:c,x,y,age:0});
+}
+function setPos(el,x,y){ el.setAttribute("cx",x); el.setAttribute("cy",y); }
+function kill(p){ if(p.el&&p.el.parentNode) p.el.parentNode.removeChild(p.el); }
+
+/* ---------- 生成事件 ---------- */
+function spawnPhoton(){
+  const toPSI = S.act>=2 && Math.random()<0.45;
+  const tx = toPSI? 702:181, ty=262;
+  const sx = tx + (Math.random()*260-130), sy=-12;
+  const el=mkCircle(4.5,"#ffd54d",true);
+  photons.push({el,x:sx,y:sy,tx,ty,v:230+Math.random()*80});
+}
+function waterSplit(){
+  mkFlash(181,392,"#8fd0ff");
+  for(let i=0;i<2;i++) addPoolProton(160+Math.random()*50, 396+Math.random()*20);
+  const el=mkCircle(6,"rgba(143,208,255,.85)",false);
+  el.setAttribute("stroke","#c9e8ff"); el.setAttribute("stroke-width","1.5");
+  o2s.push({el,x:196,y:392,age:0,wob:Math.random()*6.28});
+}
+function addPoolProton(x,y){
+  if(pool.length>=POOL_MAX) return;
+  const el=mkCircle(5,"#ffab40",true);
+  pool.push({el,x,y,vx:(Math.random()*60-30),vy:(Math.random()*60-30)});
+}
+function spawnPump(){
+  const el=mkCircle(5,"#ffab40",true);
+  pumps.push({el,x:461,y:228,phase:0});
+}
+function spawnElectron(){
+  const el=mkCircle(5.5,"#ff4de1",true);
+  electrons.push({el,d:0,wait:0});
+  S.nElectron++;
+  mkFlash(181,316,"#ff4de1");
+}
+function spawnBadge(kind){
+  if(kind==="ATP"){
+    const el=mkBadge("ATP","#7dff9e");
+    badges.push({el,x:981,y:196,vx:-26-Math.random()*20,vy:-34-Math.random()*14,age:0});
+    S.nATP++;
+  }else{
+    const el=mkBadge("NADPH","#ff8fb3");
+    badges.push({el,x:884,y:196,vx:22+Math.random()*18,vy:-30-Math.random()*14,age:0});
+    S.nNADPH++;
+  }
+}
+function consumeProton(){
+  if(!pool.length) return false;
+  const p=pool.pop();
+  p.el.setAttribute("fill","#ffd54d");
+  exits.push({el:p.el,x:981,y:430,phase:0});
+  return true;
+}
+function leakProton(){
+  if(!pool.length) return;
+  const i=Math.floor(Math.random()*pool.length);
+  const p=pool.splice(i,1)[0];
+  exits.push({el:p.el,x:p.x,y:p.y,phase:0,leak:true});
+}
+
+/* ---------- 主循环 ---------- */
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+  const I=S.intensity, on=S.lightOn;
+
+  /* 剧情推进 */
+  if(S.playing){
+    S.prog+=dt/ACTS[S.act].dur;
+    if(S.prog>=1){
+      if(S.act<3){ setAct(S.act+1,true); }
+      else { S.prog=1; }
+    }
+    updateChipProg();
+  }
+
+  /* 光子 */
+  if(on){
+    S.tPhoton+=dt;
+    const gap=0.55/(I+0.15);
+    while(S.tPhoton>gap){ S.tPhoton-=gap; spawnPhoton(); }
+  }
+  for(let i=photons.length-1;i>=0;i--){
+    const p=photons[i], dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy);
+    if(d<8){
+      mkFlash(p.tx,p.ty,"#ffd54d"); S.nPhoton++;
+      captures.push({key:p.tx<400?"psii":"psi",t:0,fired:false});
+      kill(p); photons.splice(i,1); continue;
+    }
+    p.x+=dx/d*p.v*dt; p.y+=dy/d*p.v*dt; setPos(p.el,p.x,p.y);
+  }
+
+  /* 水的光解（第2幕起） */
+  if(on && S.act>=1){
+    S.tWater+=dt;
+    const gap=2.1/(I+0.15);
+    while(S.tWater>gap){ S.tWater-=gap; waterSplit(); }
+  }
+
+  /* 电子生成与移动（第3幕起：入链+梯度+NADPH） */
+  if(on && S.act>=2){
+    S.tWater+=0; // noop 保持结构清晰
+    if(!S._tE) S._tE=0;
+    S._tE+=dt;
+    const gap=1.5/(I+0.15);
+    while(S._tE>gap){ S._tE-=gap; if(electrons.length<14) spawnElectron(); }
+  }
+  const cap = ELEN;
+  const eSpeed = 120*(0.35+I);
+  for(let i=electrons.length-1;i>=0;i--){
+    const e=electrons[i];
+    if(on && e.d<cap){ e.d=Math.min(cap,e.d+eSpeed*dt); e.wait=0; }
+    else if(e.d>=cap-0.5){
+      if(cap>=ELEN-0.5){ // 走完全程 → NADPH
+        S.nadphBuf++;
+        if(S.nadphBuf>=2){ S.nadphBuf=0; spawnBadge("NADPH"); mkFlash(884,196,"#ff8fb3"); }
+        kill(e); electrons.splice(i,1); continue;
+      }
+      e.wait+=dt;
+      if(e.wait>6){ kill(e); electrons.splice(i,1); continue; }
+    }
+    const pt=ePoint(e.d);
+    setPos(e.el,pt[0],pt[1]);
+    e.el.setAttribute("opacity", on? 1:0.45);
+  }
+
+  /* 质子泵（第3幕起） */
+  if(on && S.act>=2){
+    S.tPump+=dt;
+    const gap=1.0/(I+0.15);
+    while(S.tPump>gap){ S.tPump-=gap; spawnPump(); }
+  }
+  for(let i=pumps.length-1;i>=0;i--){
+    const p=pumps[i];
+    if(on){
+      if(p.phase===0){ p.y+=150*dt; if(p.y>=310) p.phase=1; }
+      else { p.y+=170*dt; if(p.y>=428){ addPoolProton(p.x+(Math.random()*40-20),430+Math.random()*30); kill(p); pumps.splice(i,1); continue; } }
+    }
+    setPos(p.el,p.x,p.y); p.el.setAttribute("opacity",on?1:0.4);
+  }
+
+  /* 腔内质子池 */
+  for(const p of pool){
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    if(p.x<20||p.x>1180) p.vx*=-1;
+    if(p.y<380||p.y>600) p.vy*=-1;
+    p.x=Math.max(20,Math.min(1180,p.x)); p.y=Math.max(380,Math.min(600,p.y));
+    setPos(p.el,p.x,p.y);
+  }
+
+  /* 关灯泄漏 */
+  if(!on){
+    S.tLeak+=dt;
+    while(S.tLeak>0.55){ S.tLeak-=0.55; leakProton(); }
+  }
+
+  /* ATP合酶 */
+  const grad=pool.length;
+  const canSpin = S.act>=3 && grad>POOL_MIN_ATP;
+  const target = canSpin? Math.min(1,grad/44):0;
+  S.rotorSpeed += (target-S.rotorSpeed)*Math.min(1,dt*1.6);
+  S.rotorAng=(S.rotorAng+S.rotorSpeed*320*dt)%360;
+  $("rotor").setAttribute("transform",`rotate(${S.rotorAng.toFixed(1)} 981 196)`);
+  if(canSpin && S.rotorSpeed>0.12){
+    S.tConsume+=dt*S.rotorSpeed*3.2;
+    while(S.tConsume>1){
+      S.tConsume-=1;
+      if(consumeProton()){
+        S.hThrough++;
+        if(S.hThrough>=4){ S.hThrough=0; spawnBadge("ATP"); mkFlash(981,196,"#7dff9e"); }
+      }
+    }
+  }
+
+  /* 出通道 / 泄漏质子 */
+  for(let i=exits.length-1;i>=0;i--){
+    const p=exits[i];
+    if(p.leak){
+      p.y-=55*dt; p.phase+=dt;
+      p.el.setAttribute("opacity",Math.max(0,1-p.phase/1.6));
+      if(p.phase>1.6||p.y<240){ kill(p); exits.splice(i,1); continue; }
+    }else{
+      if(p.phase===0){ p.y-=210*dt; if(p.y<=242){ p.phase=1; p.age=0; } }
+      else{ p.age+=dt; p.y-=45*dt; p.x+=(Math.random()*30-15)*dt;
+        p.el.setAttribute("opacity",Math.max(0,1-p.age/1.2));
+        if(p.age>1.2){ kill(p); exits.splice(i,1); continue; } }
+    }
+    setPos(p.el,p.x,p.y);
+  }
+
+  /* O2 气泡 */
+  for(let i=o2s.length-1;i>=0;i--){
+    const b=o2s[i]; b.age+=dt; b.wob+=dt*3;
+    b.y-=46*dt; b.x+=Math.sin(b.wob)*14*dt;
+    b.el.setAttribute("opacity",Math.max(0,0.9-b.age/5));
+    setPos(b.el,b.x,b.y);
+    if(b.age>5||b.y<30){ kill(b); o2s.splice(i,1); }
+  }
+
+  /* 产物徽章 */
+  for(let i=badges.length-1;i>=0;i--){
+    const b=badges[i]; b.age+=dt; b.x+=b.vx*dt; b.y+=b.vy*dt;
+    b.el.setAttribute("transform",`translate(${b.x.toFixed(1)},${b.y.toFixed(1)})`);
+    b.el.setAttribute("opacity",Math.max(0,1-Math.max(0,b.age-1.6)/1.2));
+    if(b.age>2.8){ kill(b); badges.splice(i,1); }
+  }
+
+  /* 叶绿素捕光接力：小球逐颗点亮 → 能量汇向反应中心 */
+  for(let i=captures.length-1;i>=0;i--){
+    const c=captures[i]; c.t+=dt;
+    const list=ANT[c.key];
+    for(let j=0;j<list.length;j++){
+      const s=list[j], local=c.t-j*0.055;
+      if(local>0&&local<0.3){
+        const k=Math.sin(local/0.3*Math.PI);
+        s.setAttribute("r",(4.5+3*k).toFixed(1));
+        s.setAttribute("fill","#f2ffd9");
+      }else{
+        s.setAttribute("r","4.5"); s.setAttribute("fill",s.dataset.base);
+      }
+    }
+    if(!c.fired&&c.t>0.62){
+      c.fired=true;
+      const rc=RC[c.key];
+      mkFlash(+rc.getAttribute("cx"),+rc.getAttribute("cy"),c.key==="psii"?"#a5f3c9":"#d3c9ff");
+    }
+    if(c.fired){
+      const rt=Math.min(1,(c.t-0.62)/0.4);
+      RC[c.key].setAttribute("r",(13-3*rt).toFixed(1));
+    }
+    if(c.t>1.1){
+      list.forEach(s=>{ s.setAttribute("r","4.5"); s.setAttribute("fill",s.dataset.base); });
+      RC[c.key].setAttribute("r","10");
+      captures.splice(i,1);
+    }
+  }
+
+  /* 闪光 */
+  for(let i=flashes.length-1;i>=0;i--){
+    const f=flashes[i]; f.age+=dt;
+    const r=6+f.age*60, op=Math.max(0,0.9-f.age*1.8);
+    f.el.setAttribute("r",r); f.el.setAttribute("opacity",op);
+    if(op<=0){ kill(f); flashes.splice(i,1); }
+  }
+
+  updateHUD();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- HUD ---------- */
+const hudCache={};
+function setText(id,v){ if(hudCache[id]!==v){ hudCache[id]=v; $(id).textContent=v; } }
+function updateHUD(){
+  setText("nPhoton",S.nPhoton); setText("nElectron",S.nElectron);
+  setText("nATP",S.nATP); setText("nNADPH",S.nNADPH);
+  const g=pool.length;
+  setText("gradNum",g);
+  const pct=Math.round(g/POOL_MAX*100);
+  if(hudCache.grad!==pct){ hudCache.grad=pct; $("gradFill").style.height=pct+"%"; }
+  const lv=g>36?"高":g>POOL_MIN_ATP?"中":"低";
+  setText("gradLevel",lv);
+  $("lumenHeat").setAttribute("opacity",(g/POOL_MAX*0.22).toFixed(3));
+  const hot1=S.nPhoton>0, hot2=S.nATP+S.nNADPH>0;
+  $("arr1").classList.toggle("hot",hot1&&S.lightOn);
+  $("arr2").classList.toggle("hot",hot2&&S.lightOn);
+  const sunOp=S.lightOn?0.9:0.15;
+  if(hudCache.sun!==sunOp){ hudCache.sun=sunOp; $("sun").setAttribute("opacity",sunOp); }
+}
+
+/* ---------- 幕控制 ---------- */
+function buildChips(){
+  const wrap=$("chips"); wrap.innerHTML="";
+  ACTS.forEach((a,i)=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.dataset.act=i;
+    b.innerHTML=`<span class="no">${i+1}</span><span class="t">${a.t}</span><span class="prog"></span>`;
+    b.addEventListener("click",()=>setAct(i,false));
+    wrap.appendChild(b);
+  });
+}
+function setAct(i,keepPlaying){
+  S.act=Math.max(0,Math.min(3,i));
+  S.prog=0;
+  if(!keepPlaying && !S.playing){ /* 手动切幕保持暂停也可看动画 */ }
+  $("actNo").textContent=S.act+1;
+  $("narTitle").textContent=`第${"一二三四"[S.act]}幕 · ${ACTS[S.act].t}`;
+  $("narText").innerHTML=ACTS[S.act].html;
+  document.querySelectorAll(".chip").forEach((c,j)=>{
+    c.classList.toggle("active",j===S.act);
+    c.classList.toggle("done",j<S.act);
+    c.querySelector(".prog").style.width=j<S.act?"100%":"0%";
+  });
+  const focus=ACTS[S.act].focus;
+  document.querySelectorAll(".complex").forEach(c=>{
+    c.classList.toggle("dim",!focus.includes(c.id));
+  });
+  updateChipProg();
+}
+function updateChipProg(){
+  const cur=document.querySelector(".chip.active .prog");
+  if(cur) cur.style.width=(Math.min(1,S.prog)*100).toFixed(1)+"%";
+}
+function setPlaying(v){
+  S.playing=v;
+  $("playBtn").textContent=v?"暂停":"播放";
+}
+
+/* ---------- 光照实验 ---------- */
+function setLight(on){
+  S.lightOn=on;
+  $("lightSwitch").classList.toggle("on",on);
+  const st=$("lightState");
+  st.textContent=on?"有光 · 工厂运转":"无光 · 黑暗实验";
+  st.classList.toggle("off",!on);
+  $("expBanner").classList.toggle("show",!on);
+}
+
+/* ---------- 档案抽屉 ---------- */
+function openCard(key){
+  const c=CARDS[key]; if(!c) return;
+  $("dName").textContent=c.name;
+  $("dAlias").textContent=c.alias;
+  $("dRole").textContent=c.role;
+  $("dDeep").innerHTML=c.deep;
+  $("dEq").textContent=c.eq;
+  $("drawer").classList.add("open");
+}
+document.querySelectorAll(".complex").forEach(c=>{
+  c.addEventListener("click",e=>{ e.stopPropagation(); openCard(c.dataset.card); });
+});
+$("drawerClose").addEventListener("click",()=>$("drawer").classList.remove("open"));
+stage.addEventListener("click",()=>$("drawer").classList.remove("open"));
+
+/* ---------- 控件绑定 ---------- */
+$("playBtn").addEventListener("click",()=>setPlaying(!S.playing));
+$("prevBtn").addEventListener("click",()=>setAct(S.act-1,true));
+$("nextBtn").addEventListener("click",()=>setAct(S.act+1,true));
+$("lightSwitch").addEventListener("click",()=>setLight(!S.lightOn));
+$("intensity").addEventListener("input",e=>{
+  S.intensity=e.target.value/100;
+  $("intVal").textContent=e.target.value+"%";
+});
+$("presBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("pres");
+  $("presBtn").classList.toggle("on");
+});
+$("resetBtn").addEventListener("click",()=>{
+  [photons,electrons,pumps,pool,exits,badges,o2s,flashes].forEach(arr=>{
+    arr.forEach(kill); arr.length=0;
+  });
+  captures.length=0; restoreAnt();
+  Object.assign(S,{act:0,prog:0,nPhoton:0,nElectron:0,nATP:0,nNADPH:0,
+    nadphBuf:0,hThrough:0,rotorAng:0,rotorSpeed:0,
+    tPhoton:0,tWater:0,tPump:0,tLeak:0,tConsume:0,_tE:0});
+  setLight(true);
+  $("intensity").value=80; S.intensity=0.8; $("intVal").textContent="80%";
+  setAct(0,false); setPlaying(false);
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(e.code==="Space"){ e.preventDefault(); setPlaying(!S.playing); }
+  else if(e.key==="ArrowRight") setAct(S.act+1,true);
+  else if(e.key==="ArrowLeft") setAct(S.act-1,true);
+  else if(e.key==="l"||e.key==="L") setLight(!S.lightOn);
+});
+
+/* ---------- 启动 ---------- */
+buildChips();
+setAct(0,false);
+setPlaying(true);   // 打开页面即自动开演
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
